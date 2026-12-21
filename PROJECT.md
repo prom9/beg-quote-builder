@@ -15,7 +15,7 @@ There are **two versions**:
 |---|---|---|
 | Where | claude.ai artifact — https://claude.ai/artifact/LMr5DZeqzaEMar7U6KYdsr | GitHub Pages — `https://prom9.github.io/beg-quote-builder/` (once published) |
 | Sign-in | Claude account | Work email + password, approved by admin |
-| Data | Claude artifact database | Supabase project "Pramod project" (`zuzzywewwxcbzszdumtz`, eu-west-1) |
+| Data | Claude artifact database | Supabase project "BEG Quote Builder" (`itcsqszpnbeureslpfab`, Sydney ap-southeast-2) |
 | Quote assistant | ✅ | ❌ (needs Anthropic API key) |
 | Desktop app install | ✅ | ❌ (browser bookmark) |
 | Morning summary | ✅ (Claude scheduled task, weekdays 7:37am) | ❌ |
@@ -110,7 +110,7 @@ Company address on quotes: B.E.G. Australia Pty Ltd, L18, 324 Queen Street, Bris
 | Supabase → Authentication → URL Configuration → Site URL = Pages address | ⏳ To do |
 | Pramod creates account → run `03_make_me_admin.sql` | ⏳ To do |
 | Louis and Niveen create accounts → approve in Admin | ⏳ To do |
-| Decide whether to move Supabase to Sydney (ap-southeast-2) for data residency | ❓ Open question |
+| Database moved to Sydney (ap-southeast-2); old Ireland project "Pramod project" no longer used | ✅ Done |
 | Clear test data from the Claude version before go-live (January) | ⏳ To do |
 
 ---
@@ -137,4 +137,5 @@ Company address on quotes: B.E.G. Australia Pty Ltd, L18, 324 Queen Street, Bris
 | 16 Dec 2026 | Price levels changed to WS 30/35/40 and SI 55/57.5/60/62. |
 | 16 Dec 2026 | Everyone sees all quotes; customer list not locked; only Pramod changes the app. |
 | 16 Dec 2026 | Revisions (Rev 1, Rev 2…), PDF preview, duplicate-customer warning. |
+| 21 Dec 2026 | Database hosted in Sydney (ap-southeast-2) so data stays in Australia. |
 | 21 Dec 2026 | Web version without Claude accounts: Supabase login + database, GitHub Pages hosting, admin approval. Quote assistant left out. |
