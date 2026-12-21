@@ -39,7 +39,7 @@ The two versions do **not** share data.
 - PDF: B.E.G. logo, red header, salesperson contact details from their initials, optional list price/discount columns, clickable datasheet links.
 
 **Customers**
-- Shared customer list: name, type (Branch / System integrator / Other), group, contact, phone, email, street address, suburb, state, postcode, default price level, notes. State fills in from the postcode; the quote gets the full address on one line.
+- Shared customer list: name, type (Branch / System integrator / Other), group, contact, phone, email, street address, suburb, state, postcode, default price level, notes. Older one-line addresses are split into these fields automatically when opened; the quote gets the full address on one line; the customer list shows a Location column.
 - Choosing a customer fills the quote and applies their price level.
 - Duplicate warning when adding a similar name; "Use this customer" suggestion when typing a known company on a quote.
 - Import from Excel/CSV; export to CSV.

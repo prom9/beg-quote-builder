@@ -336,7 +336,8 @@ select.fld{padding-right:28px}
 .dform{overflow:auto;padding:16px 18px;display:grid;gap:10px;align-content:start}
 .dform label{display:grid;gap:3px;font-size:13px;color:var(--mute);font-weight:500}
 .dform .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.dform .three{display:grid;grid-template-columns:minmax(0,1fr) 96px 92px;gap:10px}
+.dform .three{display:grid;grid-template-columns:minmax(0,1fr) 92px 88px;gap:10px}
+.dlist .loc{white-space:nowrap}.dlist .loc small{display:block;color:var(--mute);font-size:12px;white-space:normal}
 .dform .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
 .btn.danger{color:var(--red);border-color:var(--red)}
 .dupw:empty{display:none}
@@ -354,7 +355,7 @@ select.fld{padding-right:28px}
    <button class="btn sm" type="button" id="dexp">Export CSV</button>
    <button class="btn sm" type="button" id="dclose">Done</button></div>
   <div class="dbd">
-   <div class="dlist"><table><thead><tr><th>Name</th><th>Type</th><th>Contact</th><th>Price level</th></tr></thead><tbody id="dtb"></tbody></table></div>
+   <div class="dlist"><table><thead><tr><th>Name</th><th>Type</th><th>Contact</th><th>Location</th><th>Price level</th></tr></thead><tbody id="dtb"></tbody></table></div>
    <form class="dform" id="dform" autocomplete="off">
     <h3 id="dft" style="font-size:16px">New customer</h3>
     <label>Name *<input class="fld" name="name" required placeholder="e.g. Rexel Brisbane CBD"></label>
@@ -369,17 +370,17 @@ select.fld{padding-right:28px}
      <label>Phone<input class="fld" name="phone" type="tel"></label>
     </div>
     <label>Email<input class="fld" name="email" type="email"></label>
-    <label>Street address<input class="fld" name="addr" placeholder="e.g. Unit 3, 12 Smith Street" autocomplete="street-address"></label>
+    <label>Street address<input class="fld" name="street" placeholder="e.g. 28/43-51 College Street" autocomplete="off"></label>
     <div class="three">
-     <label>Suburb<input class="fld" name="suburb" autocomplete="address-level2"></label>
-     <label>State<select class="fld" name="state"><option value=""></option><option>NSW</option><option>VIC</option><option>QLD</option><option>WA</option><option>SA</option><option>TAS</option><option>ACT</option><option>NT</option></select></label>
-     <label>Postcode<input class="fld" name="pc" inputmode="numeric" maxlength="4" pattern="\d{4}" title="4-digit postcode" autocomplete="postal-code"></label>
+     <label>Suburb<input class="fld" name="suburb" placeholder="e.g. Gladesville"></label>
+     <label>State<select class="fld" name="state"><option value="">—</option><option>NSW</option><option>VIC</option><option>QLD</option><option>WA</option><option>SA</option><option>TAS</option><option>ACT</option><option>NT</option></select></label>
+     <label>Postcode<input class="fld" name="pc" inputmode="numeric" maxlength="4" pattern="\d{4}" title="4-digit postcode" placeholder="2111"></label>
     </div>
     <label>Notes<textarea class="fld" name="notes" rows="2"></textarea></label>
     <div class="acts"><button class="btn pri" type="submit" id="dsave">Save customer</button><button class="btn" type="button" id="dnew">New</button><button class="btn danger" type="button" id="ddel" hidden>Delete</button></div>
     <div class="imp">
      <strong>Import from Excel or CSV</strong>
-     <p>One row per customer. Columns it understands: Name, Type (Branch / System integrator), Group, Contact, Email, Phone, Address, Suburb, State, Postcode, Price level (e.g. 40% or “SI 60%”). Customers whose name already exists are updated.</p>
+     <p>One row per customer. Columns it understands: Name, Type (Branch / System integrator), Group, Contact, Email, Phone, Street (or full Address), Suburb, State, Postcode, Price level (e.g. 40% or “SI 60%”). Customers whose name already exists are updated.</p>
      <input type="file" id="dfile" accept=".xlsx,.xls,.csv">
      <div id="dimp" role="status"></div>
     </div>
@@ -727,15 +728,11 @@ $("pdfq").addEventListener("click",async()=>{
 let DB=null,CUST=[],cState="loading",cType="",editId=null;
 const tierName=d=>{const t=TIERS.find(t=>t[1]===+d);return t?t[0]:pct(d)+"%"};
 const typeCls=t=>t==="Branch"?"br":t==="System integrator"?"si":"";
-const fullAddr=c=>[c.addr,[c.suburb,c.state,c.pc].filter(Boolean).join(" ")].filter(Boolean).join(", ");
-const placeOf=c=>[c.suburb,c.state].filter(Boolean).join(" ");
-const custLine=c=>[c.group,placeOf(c),c.contact,c.phone].filter(Boolean).join(" · ");
-const PC_STATE=[[200,299,"ACT"],[800,999,"NT"],[1000,2599,"NSW"],[2600,2618,"ACT"],[2619,2899,"NSW"],[2900,2920,"ACT"],[2921,2999,"NSW"],[3000,3999,"VIC"],[4000,4999,"QLD"],[5000,5999,"SA"],[6000,6999,"WA"],[7000,7999,"TAS"],[8000,8999,"VIC"],[9000,9999,"QLD"]];
-const stateFromPc=p=>{if(!/^\d{4}$/.test(p))return"";const n=+p;const r=PC_STATE.find(r=>n>=r[0]&&n<=r[1]);return r?r[2]:""};
+const custLine=c=>[c.group,c.contact,c.phone].filter(Boolean).join(" · ");
 function sortC(a){return a.slice().sort((x,y)=>(x.name||"").localeCompare(y.name||""))}
 function renderCust(){
  const w=$("cq").value.toLowerCase().split(/\s+/).filter(Boolean);
- const all=sortC(CUST).filter(c=>(!cType||c.type===cType)&&w.every(x=>[c.name,c.group,c.contact,c.email,c.addr,c.suburb,c.state,c.pc].join(" ").toLowerCase().includes(x)));
+ const all=sortC(CUST).filter(c=>(!cType||c.type===cType)&&w.every(x=>[c.name,c.group,c.contact,c.email,c.addr].join(" ").toLowerCase().includes(x)));
  const idle=!w.length&&!cType,linked=CUST.find(c=>c.id===Q.custId);
  const list=idle?(linked?[linked]:[]):all.slice(0,showAllC?all.length:10);
  const more=!idle&&all.length>list.length?`<li class="more"><button type="button" class="lnk" data-more="c">Show all ${all.length}</button></li>`:"";
@@ -758,7 +755,7 @@ function renderSelc(){const c=CUST.find(x=>x.id===Q.custId);
  if(!c&&Q.cust.company){const sim=similarCust(Q.cust.company,null);if(sim.length){$("selc").innerHTML=sim.map(x=>`<span class="dup">Already in customer list: <b>${esc(x.name)}</b>${x.type?" · "+esc(x.type):""}</span><button type="button" data-a="use" data-id="${esc(x.id)}">Use this customer</button>`).join("")+`<button type="button" data-a="savec">+ Save as new</button>`;return}}
  $("selc").innerHTML=c?`<span class="pill">Linked to customer list · default ${esc(tierName(c.disc??30))}</span><button type="button" data-a="unlink">Unlink</button>`
   :(Q.cust.company?`<button type="button" data-a="savec">+ Save as customer</button>`:"")}
-function applyCust(c){Q.custId=c.id;Q.cust={company:c.name,contact:c.contact||"",email:c.email||"",phone:c.phone||"",addr:fullAddr(c),ref:Q.cust.ref||""};
+function applyCust(c){Q.custId=c.id;Q.cust={company:c.name,contact:c.contact||"",email:c.email||"",phone:c.phone||"",addr:c.addr||"",ref:Q.cust.ref||""};
  const i=TIERS.findIndex(t=>t[1]===+(c.disc??30));if(i>=0){Q.tier=i;Q.lines.forEach(l=>{if(!l.cust)l.disc=TIERS[i][1]})}
  if(Q.sample){Q.sample=false;Q.no=nextNo()}save();renderAll();flash(`${c.name} selected — price level ${tierName(c.disc??30)}.`)}
 $("clist").addEventListener("click",e=>{const b=e.target.closest("button[data-id]");if(!b)return;const c=CUST.find(x=>x.id===b.dataset.id);if(c)applyCust(c)});
@@ -793,13 +790,23 @@ function renderDup(){const nm=F.elements.name.value.trim();const sim=nm?similarC
  $("dupw").innerHTML=sim.length?`<div>⚠ ${sim.length>1?"These customers look":"This customer looks"} similar. Check it isn't already in the list:</div>`+sim.map(x=>`<div class="dr"><span><b>${esc(x.name)}</b>${x.type?" · "+esc(x.type):""}${x.contact?" · "+esc(x.contact):""}</span><button type="button" data-open="${esc(x.id)}">Open it</button></div>`).join(""):""}
 $("dupw").addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(!b)return;fillForm(CUST.find(x=>x.id===b.dataset.open));renderDlg();F.elements.name.focus()});
 F.elements.name.addEventListener("input",renderDup);
-F.elements.pc.addEventListener("input",()=>{const p=F.elements.pc;p.value=p.value.replace(/\D/g,"").slice(0,4);const s=stateFromPc(p.value);if(s&&!F.elements.state.value)F.elements.state.value=s});
-function fillForm(c){editId=c&&c.id||null;["name","type","group","contact","phone","email","addr","suburb","state","pc","notes"].forEach(k=>F.elements[k].value=(c&&c[k])||(k==="type"?"Branch":""));
+const STATES={nsw:"NSW","new south wales":"NSW",vic:"VIC",victoria:"VIC",qld:"QLD",queensland:"QLD",wa:"WA","western australia":"WA",sa:"SA","south australia":"SA",tas:"TAS",tasmania:"TAS",act:"ACT","australian capital territory":"ACT",nt:"NT","northern territory":"NT"};
+function normState(s){return STATES[String(s||"").trim().toLowerCase().replace(/\./g,"")]||""}
+function splitAddr(s){s=String(s||"").replace(/\s+/g," ").trim();const out={street:s,suburb:"",state:"",pc:""};if(!s)return out;
+ const m=s.match(/[,\s]+(new south wales|victoria|queensland|western australia|south australia|tasmania|australian capital territory|northern territory|nsw|vic|qld|wa|sa|tas|act|nt)\.?[,\s]*(\d{4})?[,\s]*(australia)?$/i);
+ let rest=s;if(m){out.state=normState(m[1]);out.pc=m[2]||"";rest=s.slice(0,m.index)}
+ else{const p=s.match(/[,\s]+(\d{4})[,\s]*(australia)?$/i);if(p){out.pc=p[1];rest=s.slice(0,p.index)}}
+ rest=rest.replace(/[,\s]+$/,"");const i=rest.lastIndexOf(",");
+ if(i>0&&(m||out.pc)){out.street=rest.slice(0,i).trim();out.suburb=rest.slice(i+1).trim()}else out.street=rest;return out}
+function addrParts(c){return c&&(c.street||c.suburb||c.state||c.pc)?{street:c.street||"",suburb:c.suburb||"",state:c.state||"",pc:c.pc||""}:splitAddr(c&&c.addr)}
+function joinAddr(p){return [p.street,[p.suburb,p.state,p.pc].filter(Boolean).join(" ")].filter(Boolean).join(", ")}
+function fillForm(c){editId=c&&c.id||null;["name","type","group","contact","phone","email","notes"].forEach(k=>F.elements[k].value=(c&&c[k])||(k==="type"?"Branch":""));
+ const ap=addrParts(c);["street","suburb","state","pc"].forEach(k=>F.elements[k].value=ap[k]||"");
  F.elements.disc.value=String(c&&c.disc!=null?c.disc:30);$("dft").textContent=editId?"Edit customer":"New customer";$("ddel").hidden=!editId;$("ddel").dataset.c="";$("ddel").textContent="Delete";renderDup()}
 function renderDlg(){const w=$("dq").value.toLowerCase();
- const list=sortC(CUST).filter(c=>!w||[c.name,c.group,c.contact,c.email,c.suburb,c.state,c.pc].join(" ").toLowerCase().includes(w));
- $("dtb").innerHTML=list.length?list.map(c=>`<tr class="row${c.id===editId?" on":""}" data-id="${esc(c.id)}"><td><b>${esc(c.name)}</b>${c.group||placeOf(c)?`<br><span style="color:var(--mute);font-size:13px">${esc([c.group,[placeOf(c),c.pc].filter(Boolean).join(" ")].filter(Boolean).join(" · "))}</span>`:""}</td><td><span class="badge ${typeCls(c.type)}">${esc(c.type||"Other")}</span></td><td>${esc(c.contact||"")}${c.email?`<br><span style="color:var(--mute);font-size:13px">${esc(c.email)}</span>`:""}</td><td style="white-space:nowrap">${esc(tierName(c.disc??30))}</td></tr>`).join("")
-  :`<tr><td colspan="4" style="color:var(--mute);padding:18px 6px">${CUST.length?"No matches.":"No customers yet — add one with the form, or import your Excel list."}</td></tr>`}
+ const list=sortC(CUST).filter(c=>!w||[c.name,c.group,c.contact,c.email,c.addr].join(" ").toLowerCase().includes(w));
+ $("dtb").innerHTML=list.length?list.map(c=>{const ap=addrParts(c);const loc=[ap.suburb,ap.state,ap.pc].filter(Boolean).join(" ");return `<tr class="row${c.id===editId?" on":""}" data-id="${esc(c.id)}"><td><b>${esc(c.name)}</b>${c.group?`<br><span style="color:var(--mute);font-size:13px">${esc(c.group)}</span>`:""}</td><td><span class="badge ${typeCls(c.type)}">${esc(c.type||"Other")}</span></td><td>${esc(c.contact||"")}${c.email?`<br><span style="color:var(--mute);font-size:13px">${esc(c.email)}</span>`:""}</td><td class="loc">${loc?esc(loc):(ap.street?"":'<span style="color:var(--mute)">—</span>')}${ap.street?`<small>${esc(ap.street)}</small>`:""}</td><td style="white-space:nowrap">${esc(tierName(c.disc??30))}</td></tr>`}).join("")
+  :`<tr><td colspan="5" style="color:var(--mute);padding:18px 6px">${CUST.length?"No matches.":"No customers yet — add one with the form, or import your Excel list."}</td></tr>`}
 let lastFocus=null;
 function openDlg(id,pre){lastFocus=document.activeElement;$("dlg").hidden=false;fillForm(id?CUST.find(x=>x.id===id):pre||null);$("dimp").textContent="";renderDlg();F.elements.name.focus()}
 function closeDlg(){$("dlg").hidden=true;lastFocus&&lastFocus.focus&&lastFocus.focus()}
@@ -813,8 +820,9 @@ $("dnew").addEventListener("click",()=>{fillForm(null);renderDlg();F.elements.na
 F.addEventListener("submit",async e=>{e.preventDefault();const v=k=>F.elements[k].value.trim();if(!v("name"))return;
  const prev=editId&&CUST.find(x=>x.id===editId);const nameChanged=!prev||normN(prev.name)!==normN(v("name"));
  if(nameChanged&&similarCust(v("name"),editId).length&&$("dsave").dataset.c!=="1"){renderDup();$("dsave").dataset.c="1";$("dsave").textContent="Save anyway";flash("Looks like a duplicate. Check the list, or press Save anyway.");return}
- const c={id:editId,name:v("name"),type:v("type"),group:v("group"),contact:v("contact"),phone:v("phone"),email:v("email"),addr:v("addr"),suburb:v("suburb"),state:v("state"),pc:v("pc"),notes:v("notes"),disc:+F.elements.disc.value};
+ const c={id:editId,name:v("name"),type:v("type"),group:v("group"),contact:v("contact"),phone:v("phone"),email:v("email"),street:v("street"),suburb:v("suburb"),state:v("state"),pc:v("pc"),notes:v("notes"),disc:+F.elements.disc.value};
  if(c.pc&&!/^\d{4}$/.test(c.pc)){flash("Postcode should be 4 digits.");F.elements.pc.focus();return}
+ c.addr=joinAddr(c);
  $("dsave").disabled=true;try{const id=await putCust(c);const wasNew=!editId;editId=id;$("ddel").hidden=false;$("dft").textContent="Edit customer";
   flash(`Saved ${c.name}.`);$("dimp").textContent="";
   if(wasNew&&!Q.custId&&Q.cust.company&&Q.cust.company===c.name){Q.custId=id;save()}renderCust()}
@@ -834,19 +842,22 @@ $("dfile").addEventListener("change",async()=>{const f=$("dfile").files[0];if(!f
   if(!rows.length){out.textContent="That sheet has no rows.";return}
   const keys=Object.keys(rows[0]);const pick=re=>keys.find(k=>re.test(k.toLowerCase().trim()));
   const K={name:pick(/^(customer|company|name|branch|account)( name)?$/)||pick(/name|customer|company/),type:pick(/type|category|class/),group:pick(/group|parent|banner|chain/),
-   contact:pick(/contact|attention|person/),email:pick(/e-?mail/),phone:pick(/phone|mobile|tel/),addr:pick(/address|street|location/),suburb:pick(/suburb|city|town/),state:pick(/^state$|^st$/),pc:pick(/post ?code|postal|zip|^pc$/),disc:pick(/level|tier|discount|price/),notes:pick(/note|comment/)};
+   contact:pick(/contact|attention|person/),email:pick(/e-?mail/),phone:pick(/phone|mobile|tel/),addr:pick(/address|street/)||pick(/location/),suburb:pick(/suburb|city|town/),state:pick(/^state$/)||pick(/state|territory/),pc:pick(/post ?code|^zip|^pc$/),disc:pick(/level|tier|discount|price/),notes:pick(/note|comment/)};
   if(!K.name){out.textContent="Couldn't find a Name / Customer column. Columns found: "+keys.join(", ");return}
   const items=rows.map(r=>({name:String(r[K.name]).trim(),type:parseType(K.type&&r[K.type]),group:K.group?String(r[K.group]).trim():"",contact:K.contact?String(r[K.contact]).trim():"",
-   email:K.email?String(r[K.email]).trim():"",phone:K.phone?String(r[K.phone]).trim():"",addr:K.addr?String(r[K.addr]).trim():"",suburb:K.suburb?String(r[K.suburb]).trim():"",state:K.state?String(r[K.state]).trim().toUpperCase():"",pc:K.pc&&String(r[K.pc]).trim()?String(r[K.pc]).trim().padStart(4,"0").slice(-4):"",notes:K.notes?String(r[K.notes]).trim():"",disc:parseLevel(K.disc&&r[K.disc])})).filter(c=>c.name);
+   email:K.email?String(r[K.email]).trim():"",phone:K.phone?String(r[K.phone]).trim():"",addr:K.addr?String(r[K.addr]).trim():"",notes:K.notes?String(r[K.notes]).trim():"",disc:parseLevel(K.disc&&r[K.disc])})).filter(c=>c.name);
+  items.forEach((c,ix)=>{const r=rows.filter(r=>String(r[K.name]).trim())[ix];const g=k=>K[k]?String(r[K[k]]).trim():"";
+   let p=(K.suburb||K.state||K.pc)?{street:c.addr,suburb:g("suburb"),state:normState(g("state"))||g("state").toUpperCase(),pc:g("pc").replace(/\D/g,"").slice(0,4)}:splitAddr(c.addr);
+   Object.assign(c,p);c.addr=joinAddr(p)});
   let done=0,upd=0,fail=0;
   for(const c of items){const ex=CUST.find(x=>(x.name||"").toLowerCase()===c.name.toLowerCase());if(ex){c.id=ex.id;upd++}
    try{await putCust(c)}catch(e){fail++;if(e&&e.code==="quota_exceeded")break}done++;out.textContent=`Importing… ${done} of ${items.length}`}
   out.textContent=`Imported ${done-fail} customer${done-fail===1?"":"s"} (${upd} updated)${fail?`, ${fail} failed`:""}. Matched columns: ${Object.entries(K).filter(e=>e[1]).map(e=>e[1]).join(", ")}.`}
  catch(e){out.textContent="Couldn't read that file. Save it as .xlsx or .csv and try again."}
  $("dfile").value=""});
-$("dexp").addEventListener("click",async()=>{const cols=["name","type","group","contact","email","phone","addr","suburb","state","pc","disc","notes"];
+$("dexp").addEventListener("click",async()=>{const cols=["name","type","group","contact","email","phone","street","suburb","state","pc","disc","notes"];
  const q=v=>{v=String(v??"");return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
- const csv=["Name,Type,Group,Contact,Email,Phone,Street address,Suburb,State,Postcode,Price level %,Notes",...sortC(CUST).map(c=>cols.map(k=>q(c[k])).join(","))].join("\n");
+ const csv=["Name,Type,Group,Contact,Email,Phone,Street,Suburb,State,Postcode,Price level %,Notes",...sortC(CUST).map(c=>{const x={...c,...addrParts(c)};return cols.map(k=>q(x[k])).join(",")})].join("\n");
  const name="BEG customers "+today()+".csv",blob=new Blob([csv],{type:"text/csv"});
  if(downloads){try{await downloads.save({filename:name,data:blob});flash("Customer list exported.");return}catch(e){flash("The download was cancelled or blocked.");return}}
  const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),4000)});
@@ -1112,7 +1123,7 @@ ${ask}`;
  try{
   const keepTier=Q.sample?1:Q.tier;Q=blank();Q.tier=keepTier;if(ME&&ME.name)Q.by=ME.name;
   const rc=r&&r.customer||{};const c=rc.id&&CUST.find(x=>x.id===rc.id);
-  if(c){Q.custId=c.id;Q.cust={company:c.name,contact:c.contact||"",email:c.email||"",phone:c.phone||"",addr:fullAddr(c),ref:""};const i=TIERS.findIndex(t=>t[1]===+(c.disc??30));if(i>=0)Q.tier=i}
+  if(c){Q.custId=c.id;Q.cust={company:c.name,contact:c.contact||"",email:c.email||"",phone:c.phone||"",addr:c.addr||"",ref:""};const i=TIERS.findIndex(t=>t[1]===+(c.disc??30));if(i>=0)Q.tier=i}
   else Q.cust={company:String(rc.name||""),contact:String(rc.contact||""),email:String(rc.email||""),phone:String(rc.phone||""),addr:"",ref:""};
   if(rc.contact&&c)Q.cust.contact=String(rc.contact);if(rc.email&&c)Q.cust.email=String(rc.email);
   Q.cust.ref=String(rc.ref||"");
