@@ -89,6 +89,13 @@ revoke execute on function public.is_admin() from public, anon;
 grant execute on function public.is_active() to authenticated;
 grant execute on function public.is_admin() to authenticated;
 
+-- Table permissions (newer Supabase projects grant nothing by default; row-level security above still applies)
+revoke all on public.profiles, public.products, public.customers, public.quotes, public.meta from anon;
+revoke truncate, references, trigger on public.profiles, public.products, public.customers, public.quotes, public.meta from authenticated;
+grant select, update on public.profiles to authenticated;
+grant select, insert, update, delete on public.products to authenticated;
+grant select, insert, update, delete on public.customers, public.quotes, public.meta to authenticated;
+
 -- 4. Live updates between users ---------------------------------------------
 do $$ begin
   begin alter publication supabase_realtime add table public.customers; exception when others then null; end;
