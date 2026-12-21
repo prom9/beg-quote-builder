@@ -39,7 +39,7 @@ The two versions do **not** share data.
 - PDF: B.E.G. logo, red header, salesperson contact details from their initials, optional list price/discount columns, clickable datasheet links.
 
 **Customers**
-- Shared customer list: name, type (Branch / System integrator / Other), group, contact, phone, email, address, default price level, notes.
+- Shared customer list: name, type (Branch / System integrator / Other), group, contact, phone, email, street address, suburb, state, postcode, default price level, notes. State fills in from the postcode; the quote gets the full address on one line.
 - Choosing a customer fills the quote and applies their price level.
 - Duplicate warning when adding a similar name; "Use this customer" suggestion when typing a known company on a quote.
 - Import from Excel/CSV; export to CSV.
@@ -137,5 +137,6 @@ Company address on quotes: B.E.G. Australia Pty Ltd, L18, 324 Queen Street, Bris
 | 16 Dec 2026 | Price levels changed to WS 30/35/40 and SI 55/57.5/60/62. |
 | 16 Dec 2026 | Everyone sees all quotes; customer list not locked; only Pramod changes the app. |
 | 16 Dec 2026 | Revisions (Rev 1, Rev 2…), PDF preview, duplicate-customer warning. |
+| 21 Dec 2026 | Customer address split into street, suburb, state and postcode. |
 | 21 Dec 2026 | Database hosted in Sydney (ap-southeast-2) so data stays in Australia. |
 | 21 Dec 2026 | Web version without Claude accounts: Supabase login + database, GitHub Pages hosting, admin approval. Quote assistant left out. |
