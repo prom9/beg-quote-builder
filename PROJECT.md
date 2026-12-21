@@ -13,13 +13,13 @@ There are **two versions**:
 
 | | **Claude version** (in use now) | **Web version** (being set up) |
 |---|---|---|
-| Where | claude.ai artifact — https://claude.ai/artifact/LMr5DZeqzaEMar7U6KYdsr | GitHub Pages — `https://prom9.github.io/beg-quote-builder/` (once published) |
+| Where | claude.ai artifact — https://claude.ai/artifact/LMr5DZeqzaEMar7U6KYdsr | GitHub Pages — https://prom9.github.io/beg-quote-builder/ |
 | Sign-in | Claude account | Work email + password, approved by admin |
 | Data | Claude artifact database | Supabase project "BEG Quote Builder" (`itcsqszpnbeureslpfab`, Sydney ap-southeast-2) |
 | Quote assistant | ✅ | ❌ (needs Anthropic API key) |
 | Desktop app install | ✅ | ❌ (browser bookmark) |
 | Morning summary | ✅ (Claude scheduled task, weekdays 7:37am) | ❌ |
-| Code | Published artifact | GitHub `prom9/beg-quote-builder` (private) |
+| Code | Published artifact | GitHub `prom9/beg-quote-builder` (public; no prices or customer data in it) |
 
 The two versions do **not** share data.
 
@@ -106,8 +106,8 @@ Company address on quotes: B.E.G. Australia Pty Ltd, L18, 324 Queen Street, Bris
 | GitHub repository created and files pushed | ✅ Done |
 | Supabase tables, security and price book loaded (181 entries, list total $40,488.38) | ✅ Done |
 | `config.js` connected to Supabase | ✅ Done |
-| Make repository public + enable GitHub Pages | ⏳ Waiting for Pramod's go-ahead |
-| Supabase → Authentication → URL Configuration → Site URL = Pages address | ⏳ To do |
+| Repository public + GitHub Pages live at https://prom9.github.io/beg-quote-builder/ | ✅ Done |
+| Supabase Site URL and Redirect URL set to the Pages address | ✅ Done |
 | Pramod creates account → run `03_make_me_admin.sql` | ⏳ To do |
 | Louis and Niveen create accounts → approve in Admin | ⏳ To do |
 | Database moved to Sydney (ap-southeast-2); old Ireland project "Pramod project" no longer used | ✅ Done |
