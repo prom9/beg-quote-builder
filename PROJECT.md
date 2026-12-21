@@ -33,8 +33,8 @@ The two versions do **not** share data.
 - Nett = list × (1 − discount), rounded to the cent; × quantity.
 - Custom lines (delivery, installation, programming, non-catalogue items). Quantity and price optional — a line with no price prints as text only.
 - Freight, optional GST 10%, notes & terms.
-- Quote numbers: **initials + DDMMYY** (e.g. PU211226); second quote the same day by the same person → `-2`, `-3`.
-- **Revisions:** Revise → `PU211226 Rev 1`, `Rev 2`…; earlier versions kept and marked *Revised*.
+- Quote numbers: **initials, a dash, then DDMMYY** (e.g. PU-211226, NK-211226, LO-211226); second quote the same day by the same person → `-2`, `-3` (PU-211226-2). Quotes made before 21 Dec 2026 keep their old numbers (e.g. PU171226).
+- **Revisions:** Revise → `PU-211226 Rev 1`, `Rev 2`…; earlier versions kept and marked *Revised*.
 - **Preview** (no save, no status change) and **Download PDF** (saves the quote and marks it *Sent*).
 - PDF: B.E.G. logo, red header, salesperson contact details from their initials, optional list price/discount columns, clickable datasheet links.
 
@@ -137,6 +137,7 @@ Company address on quotes: B.E.G. Australia Pty Ltd, L18, 324 Queen Street, Bris
 | 16 Dec 2026 | Price levels changed to WS 30/35/40 and SI 55/57.5/60/62. |
 | 16 Dec 2026 | Everyone sees all quotes; customer list not locked; only Pramod changes the app. |
 | 16 Dec 2026 | Revisions (Rev 1, Rev 2…), PDF preview, duplicate-customer warning. |
+| 21 Dec 2026 | Quote numbers changed to initials-dash-DDMMYY (PU-211226). |
 | 21 Dec 2026 | Customer address split into street, suburb, state and postcode. |
 | 21 Dec 2026 | Database hosted in Sydney (ap-southeast-2) so data stays in Australia. |
 | 21 Dec 2026 | Web version without Claude accounts: Supabase login + database, GitHub Pages hosting, admin approval. Quote assistant left out. |

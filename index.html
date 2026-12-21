@@ -203,11 +203,11 @@ select.fld{padding-right:28px}
     <div class="qtitle">
       <h2>Quotation</h2>
       <div class="meta">
-        <label for="qno">Quote no.</label><input class="ul" id="qno" readonly placeholder="Assigned on save" title="Assigned when the quote is saved: your initials + DDMMYY">
+        <label for="qno">Quote no.</label><input class="ul" id="qno" readonly placeholder="Assigned on save" title="Assigned when the quote is saved: your initials, a dash, then DDMMYY">
         <label for="qdate">Date</label><input class="ul" id="qdate" type="date">
         <label for="qvalid">Valid (days)</label><input class="ul" id="qvalid" type="number" min="1" inputmode="numeric">
         <label for="qby">Prepared by</label><input class="ul" id="qby" placeholder="Your name">
-        <label for="qini">Your initials</label><input class="ul" id="qini" maxlength="4" placeholder="e.g. PU" autocapitalize="characters" title="Used at the start of your quote numbers, e.g. PU010127">
+        <label for="qini">Your initials</label><input class="ul" id="qini" maxlength="4" placeholder="e.g. PU" autocapitalize="characters" title="Used at the start of your quote numbers, e.g. PU-010127">
       </div>
     </div>
   </div>
@@ -632,7 +632,7 @@ $("optds").addEventListener("change",()=>{Q.dsLinks=$("optds").checked;save()});
 $("fromtx").addEventListener("input",()=>{FROM=$("fromtx").value;store.set("beg-from",FROM)});
 $("newq").addEventListener("click",()=>{const unsaved=!Q.id&&Q.lines.length&&!Q.sample;
  if(unsaved&&$("newq").dataset.c!=="1"){$("newq").dataset.c="1";$("newq").textContent="Discard unsaved quote?";setTimeout(()=>{$("newq").dataset.c="";$("newq").textContent="New quote"},4000);return}
- $("newq").dataset.c="";$("newq").textContent="New quote";const t=Q.sample?1:Q.tier;Q=blank();Q.tier=t;if(ME&&ME.name)Q.by=ME.name;save();renderAll();flash("New quote started. It gets its number (your initials + date) when you save it.")});
+ $("newq").dataset.c="";$("newq").textContent="New quote";const t=Q.sample?1:Q.tier;Q=blank();Q.tier=t;if(ME&&ME.name)Q.by=ME.name;save();renderAll();flash("New quote started. It gets its number (your initials, a dash, then the date) when you save it.")});
 
 const fmtDate=s=>{if(!s)return"";const [y,m,d]=s.split("-");return `${d}/${m}/${y}`};
 const validTo=()=>{if(!Q.date)return"";const [y,m,d]=Q.date.split("-").map(Number);const x=new Date(y,m-1,d+(+Q.valid||30));return x.toLocaleDateString("en-AU")};
@@ -872,7 +872,7 @@ function guessIni(name){const w=String(name||"").trim().toLowerCase().split(/\s+
  return (w.length>1?w[0][0]+w[w.length-1][0]:w[0].slice(0,2)).toUpperCase()}
 let INI=window.__MYINI||store.get("beg-ini")||"";
 function myIni(){return (INI||guessIni(Q.by)||guessIni(ME&&ME.name)||"BEG").replace(/[^A-Za-z]/g,"").toUpperCase().slice(0,4)||"BEG"}
-async function allocNo(){const [y,m,d]=(Q.date||today()).split("-");const base=myIni()+d+m+y.slice(2);
+async function allocNo(){const [y,m,d]=(Q.date||today()).split("-");const base=myIni()+"-"+d+m+y.slice(2);
  const taken=new Set(QUOTES.filter(q=>q.id!==Q.id).map(q=>q.no));let no=base,n=1;while(taken.has(no))no=base+"-"+(++n);return no}
 function qBody(){const t=totals();return{baseNo:Q.baseNo||null,rev:Q.rev||0,no:Q.no,date:Q.date,valid:Q.valid,by:Q.by,cust:Q.cust,custId:Q.custId||null,tier:Q.tier,tierV:TIERS[Q.tier]?TIERS[Q.tier][1]:30,lines:Q.lines,freight:Q.freight,gst:Q.gst,showList:Q.showList,notes:Q.notes,
  dsLinks:Q.dsLinks!==false,status:Q.status||"Draft",sentAt:Q.sentAt||null,lastFollowUp:Q.lastFollowUp||null,followCount:Q.followCount||0,total:t.tot,sub:t.sub,createdBy:Q.createdBy||null,createdAt:Q.createdAt||Date.now(),updated:Date.now()}}
