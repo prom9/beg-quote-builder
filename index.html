@@ -654,7 +654,8 @@ function buildPdf(logo){
  doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(60);doc.text(fromText().split("\n").filter(Boolean),M+27,M+3);
  doc.setFont("helvetica","bold");doc.setFontSize(22);doc.setTextColor(...red);doc.text("QUOTATION",W-M,M+7,{align:"right"});
  doc.setFontSize(9);doc.setTextColor(40);const meta=[["Quote no.",Q.no],["Date",fmtDate(Q.date)],["Valid until",validTo()],["Prepared by",Q.by]].filter(r=>r[1]);
- meta.forEach((r,i)=>{doc.setFont("helvetica","normal");doc.setTextColor(110);doc.text(r[0],W-M-38,M+14+i*5);doc.setTextColor(20);doc.setFont("helvetica","bold");doc.text(String(r[1]),W-M,M+14+i*5,{align:"right"})});
+ doc.setFont("helvetica","bold");const vw=Math.max(...meta.map(r=>doc.getTextWidth(String(r[1]))));doc.setFont("helvetica","normal");const lw=Math.max(...meta.map(r=>doc.getTextWidth(r[0])));const lx=Math.min(W-M-38,W-M-vw-5-lw);
+ meta.forEach((r,i)=>{doc.setFont("helvetica","normal");doc.setTextColor(110);doc.text(r[0],lx,M+14+i*5);doc.setTextColor(20);doc.setFont("helvetica","bold");doc.text(String(r[1]),W-M,M+14+i*5,{align:"right"})});
  let y=Math.max(M+26,M+14+meta.length*5)+2;doc.setDrawColor(...red);doc.setLineWidth(1.2);doc.line(M,y,W-M,y);y+=7;
  const c=Q.cust;const lines=[c.company,c.contact,c.addr,[c.email,c.phone].filter(Boolean).join("  ·  ")].filter(Boolean);
  doc.setFontSize(8);doc.setTextColor(110);doc.setFont("helvetica","normal");doc.text("QUOTE FOR",M,y);if(c.ref)doc.text("PROJECT / REFERENCE",W/2+5,y);
