@@ -304,7 +304,6 @@ select.fld{padding-right:28px}
       </div>
       <div class="opts">
         <label><input type="checkbox" id="optgst"> Add GST (10%)</label>
-        <label><input type="checkbox" id="optlist"> Show list price &amp; discount on PDF</label>
         <label><input type="checkbox" id="optds"> Add datasheet links to PDF and emails</label>
       </div>
     </div>
@@ -590,7 +589,7 @@ function renderTotals(){const t=totals();$("items").textContent=money(t.items);$
 function renderAll(){
  $("samp").hidden=!Q.sample;$("frt").placeholder="0.00";$("fromtx").value=fromText();$("qno").value=Q.no;$("qdate").value=Q.date;$("qvalid").value=Q.valid;$("qby").value=Q.by;if(typeof showIni==="function"&&window.__salesReady)showIni();
  document.querySelectorAll("#cust input").forEach(e=>e.value=Q.cust[e.dataset.k]||"");
- $("notes").value=Q.notes;$("frt").value=Q.freight||"";$("optgst").checked=Q.gst;$("optlist").checked=Q.showList;$("optds").checked=Q.dsLinks!==false;
+ $("notes").value=Q.notes;$("frt").value=Q.freight||"";$("optgst").checked=Q.gst;$("optds").checked=Q.dsLinks!==false;
  renderTiers();renderRes();renderLines();if(typeof renderCust==="function")renderCust();if(typeof showSv==="function"&&!svBusy)showSv();
 }
 
@@ -626,7 +625,6 @@ document.querySelectorAll("#cust input").forEach(e=>e.addEventListener("input",(
 $("qvalid").addEventListener("input",()=>{Q.valid=Math.max(1,parseInt($("qvalid").value)||30);save()});
 $("frt").addEventListener("input",()=>{Q.freight=Math.max(0,parseFloat($("frt").value)||0);save();renderTotals()});
 $("optgst").addEventListener("change",()=>{Q.gst=$("optgst").checked;save();renderTotals()});
-$("optlist").addEventListener("change",()=>{Q.showList=$("optlist").checked;save()});
 $("optds").addEventListener("change",()=>{Q.dsLinks=$("optds").checked;save()});
 $("fromtx").addEventListener("input",()=>{FROM=$("fromtx").value;store.set("beg-from",FROM)});
 $("newq").addEventListener("click",()=>{const unsaved=!Q.id&&Q.lines.length&&!Q.sample;
@@ -661,7 +659,7 @@ function buildPdf(logo){
  doc.setFontSize(10);doc.setTextColor(20);lines.forEach((t,i)=>{doc.setFont("helvetica",i?"normal":"bold");doc.text(t,M,y+5+i*5)});
  if(c.ref){doc.setFont("helvetica","bold");doc.text(doc.splitTextToSize(c.ref,W/2-M-5),W/2+5,y+5)}
  y+=8+Math.max(lines.length,1)*5;
- const showL=Q.showList;
+ const showL=false;
  const head=showL?[["Part no.","Product / description","Qty","List","Disc","Unit nett","Total"]]:[["Part no.","Product / description","Qty","Unit nett","Total"]];
  const body=Q.lines.map(l=>{const d=l.name+(l.desc&&l.desc!==l.name?"\n"+l.desc:"");if(l.manual){const q=hasV(l.qty)?l.qty:"",p=hasV(l.list),b=showP(l);return showL?[l.code||"",d,q,p?money(+l.list):"",p&&+l.disc?pct(l.disc)+"%":"",b?money(nett(l)):"",b?money(lineTot(l)):""]:[l.code||"",d,q,b?money(nett(l)):"",b?money(lineTot(l)):""]}
  return showL?[l.code,d,l.qty,money(l.list),pct(l.disc)+"%",money(nett(l)),money(lineTot(l))]:[l.code,d,l.qty,money(nett(l)),money(lineTot(l))]});

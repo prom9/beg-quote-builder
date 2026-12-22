@@ -36,7 +36,7 @@ The two versions do **not** share data.
 - Quote numbers: **initials, a dash, then DDMMYY** (e.g. PU-211226, NK-211226, LO-211226); second quote the same day by the same person → `-2`, `-3` (PU-211226-2). Quotes made before 21 Dec 2026 keep their old numbers (e.g. PU171226).
 - **Revisions:** Revise → `PU-211226 Rev 1`, `Rev 2`…; earlier versions kept and marked *Revised*.
 - **Preview** (no save, no status change) and **Download PDF** (saves the quote and marks it *Sent*).
-- PDF: B.E.G. logo, red header, salesperson contact details from their initials, optional list price/discount columns, clickable datasheet links.
+- PDF: B.E.G. logo, red header, salesperson contact details from their initials, nett prices only (no list price or discount columns), clickable datasheet links.
 
 **Customers**
 - Shared customer list: name, type (Branch / System integrator / Other), group, contact, phone, email, street address, suburb, state, postcode, default price level, notes. Older one-line addresses are split into these fields automatically when opened; the quote gets the full address on one line; the customer list shows a Location column.
@@ -138,6 +138,7 @@ Company address on quotes: B.E.G. Australia Pty Ltd, L18, 324 Queen Street, Bris
 | 16 Dec 2026 | Price levels changed to WS 30/35/40 and SI 55/57.5/60/62. |
 | 16 Dec 2026 | Everyone sees all quotes; customer list not locked; only Pramod changes the app. |
 | 16 Dec 2026 | Revisions (Rev 1, Rev 2…), PDF preview, duplicate-customer warning. |
+| 22 Dec 2026 | "Show list price & discount on PDF" option removed; PDFs show nett prices only. |
 | 22 Dec 2026 | "Customers going quiet" removed from Insights and the report. |
 | 22 Dec 2026 | Insights can be downloaded as a PDF report. |
 | 21 Dec 2026 | Quote numbers changed to initials-dash-DDMMYY (PU-211226). |
