@@ -482,7 +482,7 @@ a.btn{text-decoration:none;color:inherit}
    </div>
    <div id="pi" hidden>
     <div class="ctl"><span>Period</span><select class="fld" id="iper"><option value="m">This month</option><option value="90" selected>Last 90 days</option><option value="y">This year</option><option value="all">All time</option></select>
-     <label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="imine"> Only mine</label><span id="inote"></span></div>
+     <label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="imine"> Only mine</label><span id="inote"></span><button class="btn" type="button" id="irpt" style="margin-left:auto">Download PDF report</button></div>
     <div class="kpis" id="ikpi"></div>
     <div class="igrid">
      <div class="ipan w"><h3>Quoted and won by month</h3><p class="s">Last 6 months, ex GST. Red is the part that was won.</p><div class="lg"><span><i style="background:light-dark(#d5d9df,#3a3f47)"></i>Quoted</span><span><i style="background:var(--red)"></i>Won</span></div><div class="mbars" id="imon"></div><div class="mlab" id="imonl"></div></div>
@@ -1025,12 +1025,14 @@ function inPeriod(q,p){const t=Date.parse(q.date)||q.createdAt||0,d=new Date();
  if(p==="all")return true;if(p==="m")return q.date&&q.date.slice(0,7)===today().slice(0,7);if(p==="y")return q.date&&q.date.slice(0,4)===today().slice(0,4);return t>=Date.now()-(+p)*DAY}
 const winRate=(w,l)=>w+l?Math.round(w/(w+l)*100)+"%":"—";
 const kfmt=n=>n>=1e6?"$"+(n/1e6).toFixed(1)+"m":n>=1e4?"$"+Math.round(n/1e3)+"k":money(n);
+let INS=null;
 function renderIns(){if(sTab!=="i"||$("sdlg").hidden)return;
  const p=$("iper").value,mine=$("imine").checked;const all=QUOTES.filter(q=>q.status!=="Revised"&&(!mine||isMine(q))),L=all.filter(q=>inPeriod(q,p));
  const sum=(a,f)=>a.reduce((s,q)=>s+(+f(q)||0),0),S=q=>q.sub;
  const won=L.filter(q=>q.status==="Won"),lost=L.filter(q=>q.status==="Lost"),open=L.filter(q=>q.status==="Sent"||q.status==="Draft"||!q.status);
- $("ikpi").innerHTML=[["Quoted",money(sum(L,S)),`${L.length} quote${L.length===1?"":"s"}`],["Won",money(sum(won,S)),`${won.length} quote${won.length===1?"":"s"}`],
-  ["Win rate",winRate(won.length,lost.length),`${won.length} won · ${lost.length} lost`],["Open pipeline",money(sum(open,S)),`${open.length} open`],["Average quote",L.length?money(sum(L,S)/L.length):"—","ex GST"]]
+ const kpi=[["Quoted",money(sum(L,S)),`${L.length} quote${L.length===1?"":"s"}`],["Won",money(sum(won,S)),`${won.length} quote${won.length===1?"":"s"}`],
+  ["Win rate",winRate(won.length,lost.length),`${won.length} won · ${lost.length} lost`],["Open pipeline",money(sum(open,S)),`${open.length} open`],["Average quote",L.length?money(sum(L,S)/L.length):"—","ex GST"]];
+ $("ikpi").innerHTML=kpi
   .map(([k,v,s])=>`<div class="kpi"><span>${k}</span><b>${v}</b><small>${s}</small></div>`).join("");
  $("inote").textContent=L.length?"All values ex GST.":"No quotes in this period yet.";
  // months
@@ -1055,14 +1057,64 @@ function renderIns(){if(sTab!=="i"||$("sdlg").hidden)return;
  $("icust").innerHTML=rows.length?rows.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td>${esc(r.type)}</td><td class="n">${r.n}</td><td class="n">${money(r.v)}</td><td class="n">${money(r.w)}</td><td class="n">${winRate(r.wn,r.ln)}</td><td class="n">${money(r.o)}</td><td class="n">${r.last?new Date(r.last).toLocaleDateString("en-AU"):"—"}</td></tr>`).join(""):`<tr><td colspan="8" class="empty2">No quotes in this period.</td></tr>`;
  // products
  const bp={};L.forEach(q=>(q.lines||[]).forEach(l=>{const k=l.manual?"m:"+(l.name||"Custom line"):l.code;const r=bp[k]||(bp[k]={code:l.code,name:l.name||"Custom line",v:0,qty:0});r.v+=r2(l.list*(1-l.disc/100))*l.qty;r.qty+=+l.qty||0}));
- const pr=Object.values(bp).sort((a,b)=>b.v-a.v).slice(0,8),px=Math.max(1,...pr.map(x=>x.v));
+ const prAll=Object.values(bp).sort((a,b)=>b.v-a.v),pr=prAll.slice(0,8),px=Math.max(1,...pr.map(x=>x.v));
  $("iprod").innerHTML=pr.length?pr.map(x=>`<div class="hbar" title="${esc(x.code)} ${esc(x.name)}: ${x.qty} units"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name)}</span><span class="tr"><span class="f r" style="width:${x.v/px*100}%"></span></span><span class="val">${money(x.v)} · ${x.qty}</span></div>`).join(""):`<p class="empty2">No quotes in this period.</p>`;
  // reps
- const br={};L.forEach(q=>{const k=q.by||"Unknown";const r=br[k]||(br[k]={k,v:0,w:0,n:0});r.n++;r.v+=+q.sub||0;if(q.status==="Won")r.w+=+q.sub||0});
+ const br={};L.forEach(q=>{const k=q.by||"Unknown";const r=br[k]||(br[k]={k,v:0,w:0,n:0,wn:0,ln:0});r.n++;r.v+=+q.sub||0;if(q.status==="Won"){r.w+=+q.sub||0;r.wn++}if(q.status==="Lost")r.ln++});
  const rr=Object.values(br).sort((a,b)=>b.v-a.v),rx=Math.max(1,...rr.map(x=>x.v));
+ INS={p,mine,L,kpi,ms,types,rows,pr:prAll,rr,quiet};
  $("irep").innerHTML=rr.length?rr.map(x=>`<div class="hbar" title="${esc(x.k)}: ${x.n} quotes, won ${money(x.w)}"><span>${esc(x.k)}</span><span class="tr"><span class="f" style="width:${x.v/rx*100}%"></span></span><span class="val">${money(x.v)} · won ${money(x.w)}</span></div>`).join(""):`<p class="empty2">No quotes in this period.</p>`;
 }
 ["iper","imine"].forEach(id=>$(id).addEventListener("change",renderIns));
+/* insights PDF report */
+async function insReport(){
+ if(!window.jspdf){flash("The PDF tool is still loading — try again in a moment.");return}
+ renderIns();const I=INS;if(!I)return;
+ const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:"mm",format:"a4"});const W=210,H=297,M=15,red=[221,0,0];
+ const perTxt=$("iper").selectedOptions[0].textContent,who=I.mine?"Only "+((ME&&ME.name)||"my")+" quotes":"Whole team";
+ const logo=await makeLogo();if(logo)doc.addImage(logo,"PNG",M,M,18,18);
+ doc.setFont("helvetica","bold");doc.setFontSize(20);doc.setTextColor(...red);doc.text("QUOTE REPORT",W-M,M+7,{align:"right"});
+ doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(60);
+ doc.text(["B.E.G. Australia · sales team","Period: "+perTxt+" · "+who,"Created "+new Date().toLocaleDateString("en-AU")+(ME&&ME.name?" by "+ME.name:""),"All values ex GST"],M+23,M+3);
+ let y=M+26;const bw=(W-2*M-12)/5;
+ I.kpi.forEach(([lab,val,sub],i)=>{const x=M+i*(bw+3);doc.setDrawColor(226,223,218);doc.setLineWidth(.3);doc.roundedRect(x,y,bw,17,1.5,1.5);
+  doc.setFont("helvetica","normal");doc.setFontSize(7.5);doc.setTextColor(110);doc.text(lab.toUpperCase(),x+3,y+4.5);
+  doc.setFont("helvetica","bold");doc.setFontSize(10.5);doc.setTextColor(20);doc.text(String(val),x+3,y+10.2);
+  doc.setFont("helvetica","normal");doc.setFontSize(7);doc.setTextColor(110);doc.text(String(sub),x+3,y+14.4)});
+ y+=27;
+ const need=h=>{if(y+h>H-20){doc.addPage();y=M+4}};
+ const head=t=>{doc.setFont("helvetica","bold");doc.setFontSize(11);doc.setTextColor(20);doc.text(t,M,y)};
+ // month chart
+ need(58);head("Quoted and won by month");doc.setFont("helvetica","normal");doc.setFontSize(8);doc.setTextColor(110);
+ doc.text("Last 6 months, ex GST. Grey is quoted, red is the part that was won.",M,y+4.5);y+=12;
+ const ch=32,cw=(W-2*M)/6,mx=Math.max(1,...I.ms.map(m=>m.q)),kf=n=>n>=1e3?"$"+(n/1e3).toFixed(n>=1e4?0:1).replace(/\.0$/,"")+"k":money(n);
+ doc.setDrawColor(200);doc.setLineWidth(.2);doc.line(M,y+ch,W-M,y+ch);
+ I.ms.forEach((m,i)=>{const w=cw*.5,x=M+i*cw+(cw-w)/2,h=m.q/mx*ch,hw=m.w/mx*ch;
+  if(h){doc.setFillColor(213,217,223);doc.rect(x,y+ch-h,w,h,"F")}if(hw){doc.setFillColor(...red);doc.rect(x,y+ch-hw,w,hw,"F")}
+  doc.setFontSize(7.5);doc.setTextColor(60);if(m.q)doc.text(kf(m.q),x+w/2,y+ch-h-1.5,{align:"center"});doc.text(m.l,x+w/2,y+ch+4.5,{align:"center"})});
+ y+=ch+15;
+ const T=(title,cols,body,right,opt)=>{need(28);head(title);
+  doc.autoTable({startY:y+2.5,head:[cols],body:body.length?body:[[{content:"Nothing in this period.",colSpan:cols.length,styles:{textColor:120}}]],margin:{left:M,right:M,top:M+4,bottom:18},
+   styles:{font:"helvetica",fontSize:8.3,cellPadding:1.8,textColor:20,lineColor:[226,223,218],lineWidth:{bottom:.2},overflow:"linebreak"},
+   headStyles:{fillColor:red,textColor:255,fontStyle:"bold"},alternateRowStyles:{fillColor:[250,248,246]},
+   columnStyles:Object.assign(Object.fromEntries(right.map(i=>[i,{halign:"right"}])),opt||{}),
+   didParseCell:d=>{if(d.section==="head"&&right.includes(d.column.index))d.cell.styles.halign="right"}});
+  y=doc.lastAutoTable.finalY+10};
+ const dt=t=>t?new Date(t).toLocaleDateString("en-AU"):"—";
+ T("By salesperson",["Salesperson","Quotes","Quoted","Won","Win rate"],I.rr.map(x=>[x.k,x.n,money(x.v),money(x.w),winRate(x.wn,x.ln)]),[1,2,3,4]);
+ T("By customer type",["Customer type","Quotes","Quoted","Win rate"],I.types.map(x=>[x.t,x.n,money(x.v),winRate(x.w,x.l)]),[1,2,3]);
+ T("By customer",["Customer","Type","Quotes","Quoted","Won","Win rate","Open","Last quote"],I.rows.map(r=>[r.name,r.type,r.n,money(r.v),money(r.w),winRate(r.wn,r.ln),money(r.o),dt(r.last)]),[2,3,4,5,6,7]);
+ T("Top products quoted",["Code","Product","Qty","Value"],I.pr.slice(0,15).map(x=>[x.code||"—",x.name,x.qty,money(x.v)]),[2,3],{0:{cellWidth:18}});
+ const ql=I.L.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.createdAt||0)-(a.createdAt||0));
+ T("Quotes in this period",["Quote no.","Date","Customer","Project","Prepared by","Status","Ex GST"],ql.map(q=>[q.no||"—",fmtDate(q.date),(q.cust&&q.cust.company)||"—",(q.cust&&q.cust.ref)||"",q.by||"",q.status||"Draft",money(+q.sub||0)]),[6],{0:{cellWidth:24}});
+ T("Customers going quiet",["Customer","Type","Contact","Last quote"],I.quiet.map(x=>[x.c.name,x.c.type||"",x.c.contact||"",x.t?dt(x.t)+" ("+Math.floor((Date.now()-x.t)/DAY)+" days)":"Never quoted"]),[3]);
+ const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setDrawColor(...red);doc.setLineWidth(.4);doc.line(M,H-12,W-M,H-12);
+  doc.setFont("helvetica","normal");doc.setFontSize(7.5);doc.setTextColor(110);doc.text("B.E.G. Australia · Quote report · "+perTxt,M,H-8);doc.text("Page "+i+" of "+n,W-M,H-8,{align:"right"})}
+ const name=`BEG Quote Report - ${perTxt.replace(/[^\w .-]/g,"")} - ${today()}.pdf`,blob=doc.output("blob");
+ if(downloads){try{await downloads.save({filename:name,data:blob});flash("Report saved: "+name);return}catch(e){
+  try{await downloads.save({filename:name,data:new Uint8Array(await blob.arrayBuffer())});flash("Report saved: "+name);return}catch(e2){flash("The download was cancelled or blocked.");return}}}
+ const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);flash("Report created: "+name)}
+$("irpt").addEventListener("click",()=>insReport().catch(e=>{console.error(e);flash("Couldn't create the report — try again.")}));
 function sTabSet(t){sTab=t;$("tab-f").setAttribute("aria-selected",t==="f");$("tab-i").setAttribute("aria-selected",t==="i");$("pf").hidden=t!=="f";$("pi").hidden=t!=="i";renderFup();renderIns()}
 let sFocus=null;
 function sOpen(t){sFocus=document.activeElement;$("sdlg").hidden=false;$("fdays").value=FDAYS;sTabSet(t)}

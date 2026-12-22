@@ -48,6 +48,7 @@ The two versions do **not** share data.
 - Quotes list: search, status (Draft / Sent / Won / Lost / Revised), Only mine, Open / Revise / Copy / Delete.
 - Follow-ups: Sent quotes with no follow-up for 7+ days (team setting), ready-written email, Open in Gmail / Copy, Mark followed up, Won/Lost.
 - Insights: quoted, won, win rate, open pipeline, average quote; by month, customer type, customer, product and salesperson; customers going quiet (60+ days).
+- **Download PDF report** (Insights): a branded A4 report for the chosen period and filter (whole team or only mine): headline figures, 6-month chart, by salesperson, by customer type, by customer, top 15 products, every quote in the period, and customers going quiet.
 
 **Datasheets**
 - 153 products link to `https://www.beg-luxomat.com/en_AU/datasheet/<slug>`; 25 accessories link to their product page `https://www.beg-luxomat.com/en-au/products/details/<slug>/`.
@@ -137,6 +138,7 @@ Company address on quotes: B.E.G. Australia Pty Ltd, L18, 324 Queen Street, Bris
 | 16 Dec 2026 | Price levels changed to WS 30/35/40 and SI 55/57.5/60/62. |
 | 16 Dec 2026 | Everyone sees all quotes; customer list not locked; only Pramod changes the app. |
 | 16 Dec 2026 | Revisions (Rev 1, Rev 2…), PDF preview, duplicate-customer warning. |
+| 22 Dec 2026 | Insights can be downloaded as a PDF report. |
 | 21 Dec 2026 | Quote numbers changed to initials-dash-DDMMYY (PU-211226). |
 | 21 Dec 2026 | Customer address split into street, suburb, state and postcode. |
 | 21 Dec 2026 | Database hosted in Sydney (ap-southeast-2) so data stays in Australia. |
