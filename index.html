@@ -487,10 +487,9 @@ a.btn{text-decoration:none;color:inherit}
     <div class="igrid">
      <div class="ipan w"><h3>Quoted and won by month</h3><p class="s">Last 6 months, ex GST. Red is the part that was won.</p><div class="lg"><span><i style="background:light-dark(#d5d9df,#3a3f47)"></i>Quoted</span><span><i style="background:var(--red)"></i>Won</span></div><div class="mbars" id="imon"></div><div class="mlab" id="imonl"></div></div>
      <div class="ipan"><h3>By customer type</h3><p class="s">Value quoted, ex GST · win rate</p><div id="itype"></div></div>
-     <div class="ipan"><h3>Customers going quiet</h3><p class="s">In your customer list, no quote for 60+ days (or never)</p><div id="iquiet"></div></div>
-     <div class="ipan w"><h3>By customer</h3><p class="s">Sorted by value quoted in the period</p><div style="overflow:auto"><table class="itb"><thead><tr><th>Customer</th><th>Type</th><th class="n">Quotes</th><th class="n">Quoted</th><th class="n">Won</th><th class="n">Win rate</th><th class="n">Open</th><th class="n">Last quote</th></tr></thead><tbody id="icust"></tbody></table></div></div>
-     <div class="ipan"><h3>Top products quoted</h3><p class="s">By value quoted in the period</p><div id="iprod"></div></div>
      <div class="ipan"><h3>By salesperson</h3><p class="s">Prepared by · quoted · won</p><div id="irep"></div></div>
+     <div class="ipan w"><h3>By customer</h3><p class="s">Sorted by value quoted in the period</p><div style="overflow:auto"><table class="itb"><thead><tr><th>Customer</th><th>Type</th><th class="n">Quotes</th><th class="n">Quoted</th><th class="n">Won</th><th class="n">Win rate</th><th class="n">Open</th><th class="n">Last quote</th></tr></thead><tbody id="icust"></tbody></table></div></div>
+     <div class="ipan w"><h3>Top products quoted</h3><p class="s">By value quoted in the period</p><div id="iprod"></div></div>
     </div>
    </div>
   </div>
@@ -1046,10 +1045,6 @@ function renderIns(){if(sTab!=="i"||$("sdlg").hidden)return;
  const types=["Branch","System integrator","Other","Not in customer list"].map(t=>{const a=L.filter(q=>typeOf(q)===t);return{t,v:sum(a,S),w:a.filter(q=>q.status==="Won").length,l:a.filter(q=>q.status==="Lost").length,n:a.length}}).filter(x=>x.n);
  const tx=Math.max(1,...types.map(x=>x.v));
  $("itype").innerHTML=types.length?types.map(x=>`<div class="hbar" title="${esc(x.t)}: ${x.n} quotes"><span>${esc(x.t)}</span><span class="tr"><span class="f${x.t==="System integrator"||x.t==="Branch"?" r":""}" style="width:${x.v/tx*100}%"></span></span><span class="val">${money(x.v)} · ${winRate(x.w,x.l)}</span></div>`).join(""):`<p class="empty2">No quotes in this period.</p>`;
- // quiet
- const last={};QUOTES.forEach(q=>{if(q.custId){const t=Date.parse(q.date)||q.createdAt||0;last[q.custId]=Math.max(last[q.custId]||0,t)}});
- const quiet=CUST.map(c=>({c,t:last[c.id]||0})).filter(x=>!x.t||Date.now()-x.t>=60*DAY).sort((a,b)=>a.t-b.t);
- $("iquiet").innerHTML=!CUST.length?`<p class="empty2">Add or import customers (Manage customers) to see who's gone quiet.</p>`:quiet.length?`<table class="itb"><tbody>${quiet.slice(0,12).map(x=>`<tr><td><b>${esc(x.c.name)}</b><div style="font-size:11.5px;color:var(--mute)">${esc(x.c.type||"")}${x.c.contact?" · "+esc(x.c.contact):""}</div></td><td class="n quiet">${x.t?Math.floor((Date.now()-x.t)/DAY)+" days":"Never quoted"}</td></tr>`).join("")}</tbody></table>${quiet.length>12?`<p class="empty2">…and ${quiet.length-12} more.</p>`:""}`:`<p class="empty2">Every customer has had a quote in the last 60 days.</p>`;
  // by customer
  const bc={};L.forEach(q=>{const k=q.custId||"n:"+((q.cust&&q.cust.company)||"No customer").toLowerCase();const r=bc[k]||(bc[k]={name:(q.cust&&q.cust.company)||"No customer",type:typeOf(q),n:0,v:0,w:0,wn:0,ln:0,o:0,last:0});
   r.n++;r.v+=+q.sub||0;if(q.status==="Won"){r.w+=+q.sub||0;r.wn++}if(q.status==="Lost")r.ln++;if(q.status==="Sent"||q.status==="Draft")r.o+=+q.sub||0;r.last=Math.max(r.last,Date.parse(q.date)||0)});
@@ -1062,7 +1057,7 @@ function renderIns(){if(sTab!=="i"||$("sdlg").hidden)return;
  // reps
  const br={};L.forEach(q=>{const k=q.by||"Unknown";const r=br[k]||(br[k]={k,v:0,w:0,n:0,wn:0,ln:0});r.n++;r.v+=+q.sub||0;if(q.status==="Won"){r.w+=+q.sub||0;r.wn++}if(q.status==="Lost")r.ln++});
  const rr=Object.values(br).sort((a,b)=>b.v-a.v),rx=Math.max(1,...rr.map(x=>x.v));
- INS={p,mine,L,kpi,ms,types,rows,pr:prAll,rr,quiet};
+ INS={p,mine,L,kpi,ms,types,rows,pr:prAll,rr};
  $("irep").innerHTML=rr.length?rr.map(x=>`<div class="hbar" title="${esc(x.k)}: ${x.n} quotes, won ${money(x.w)}"><span>${esc(x.k)}</span><span class="tr"><span class="f" style="width:${x.v/rx*100}%"></span></span><span class="val">${money(x.v)} · won ${money(x.w)}</span></div>`).join(""):`<p class="empty2">No quotes in this period.</p>`;
 }
 ["iper","imine"].forEach(id=>$(id).addEventListener("change",renderIns));
@@ -1107,7 +1102,6 @@ async function insReport(){
  T("Top products quoted",["Code","Product","Qty","Value"],I.pr.slice(0,15).map(x=>[x.code||"—",x.name,x.qty,money(x.v)]),[2,3],{0:{cellWidth:18}});
  const ql=I.L.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.createdAt||0)-(a.createdAt||0));
  T("Quotes in this period",["Quote no.","Date","Customer","Project","Prepared by","Status","Ex GST"],ql.map(q=>[q.no||"—",fmtDate(q.date),(q.cust&&q.cust.company)||"—",(q.cust&&q.cust.ref)||"",q.by||"",q.status||"Draft",money(+q.sub||0)]),[6],{0:{cellWidth:24}});
- T("Customers going quiet",["Customer","Type","Contact","Last quote"],I.quiet.map(x=>[x.c.name,x.c.type||"",x.c.contact||"",x.t?dt(x.t)+" ("+Math.floor((Date.now()-x.t)/DAY)+" days)":"Never quoted"]),[3]);
  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setDrawColor(...red);doc.setLineWidth(.4);doc.line(M,H-12,W-M,H-12);
   doc.setFont("helvetica","normal");doc.setFontSize(7.5);doc.setTextColor(110);doc.text("B.E.G. Australia · Quote report · "+perTxt,M,H-8);doc.text("Page "+i+" of "+n,W-M,H-8,{align:"right"})}
  const name=`BEG Quote Report - ${perTxt.replace(/[^\w .-]/g,"")} - ${today()}.pdf`,blob=doc.output("blob");
